@@ -259,6 +259,10 @@ class ContainerKvm(BaseContainer):
         return "", "", 0
 
     def qga_exec(self, cmd, verbose=False, timeout=60):
+        """
+        Execute <cmd> in the guest and wait for its result, at most <timeout>
+        seconds, or until it exits if <timeout> is None.
+        """
         if verbose:
             log = self.log.info
         else:
@@ -280,10 +284,12 @@ class ContainerKvm(BaseContainer):
         data = json.loads(out)
         pid = data["return"]["pid"]
         log("qga exec: command started with pid %d", pid)
-        for i in range(timeout):
+        waited = 0
+        while timeout is None or waited < timeout:
             data = self.qga_exec_status(pid)
             if not data.get("exited"):
                 time.sleep(1)
+                waited += 1
                 continue
             log("qga exec: command exited with %d", data.get("exitcode"))
             #log("qga exec: out: %s", data.get("out-data"))
@@ -293,7 +299,10 @@ class ContainerKvm(BaseContainer):
 
     def rcmd(self, cmd):
         if self.qga:
-            data = self.qga_exec(cmd)
+            # The encapsulated service actions, like a start in a big guest,
+            # can outlast any fixed delay: wait for their exit, as the ssh
+            # runmethod does.
+            data = self.qga_exec(cmd, timeout=None)
             return data.get("out-data", ""), data.get("err-data", ""), data.get("exitcode", 1)
         elif hasattr(self, "runmethod"):
             cmd = self.runmethod + cmd
