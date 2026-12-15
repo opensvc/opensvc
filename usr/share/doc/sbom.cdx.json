@@ -1,0 +1,615 @@
+{
+  "bomFormat": "CycloneDX",
+  "components": [
+    {
+      "bom-ref": "pkg-aenum",
+      "copyright": "Copyright (c) 2015, 2016, 2017, 2018 Ethan Furman.",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "aenum",
+      "pedigree": {
+        "ancestors": [
+          {
+            "name": "aenum",
+            "purl": "pkg:pypi/aenum@3.1.15",
+            "type": "library",
+            "version": "3.1.15"
+          }
+        ],
+        "notes": "Development snapshot taken on 2024-07-23, between the 3.1.15 and 3.1.16 releases."
+      },
+      "properties": [
+        {
+          "name": "opensvc:path",
+          "value": "opensvc/foreign/aenum"
+        },
+        {
+          "name": "opensvc:fingerprint-sha256",
+          "value": "9969e2d898fcb8054c63c3e6e2e350db75a201629513fabcbf8ffbc81e7ad200"
+        }
+      ],
+      "scope": "required",
+      "type": "library",
+      "version": "3.1.16.1"
+    },
+    {
+      "bom-ref": "pkg-colorama",
+      "copyright": "Copyright (c) 2010 Jonathan Hartley",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "colorama",
+      "properties": [
+        {
+          "name": "opensvc:path",
+          "value": "opensvc/foreign/colorama"
+        },
+        {
+          "name": "opensvc:fingerprint-sha256",
+          "value": "1a807c6acc9849e9f12da987a9cc4c66e3e93b58c1f86a549ac794670e80ad20"
+        }
+      ],
+      "purl": "pkg:pypi/colorama@0.4.0",
+      "scope": "required",
+      "type": "library",
+      "version": "0.4.0"
+    },
+    {
+      "bom-ref": "pkg-futures",
+      "copyright": "Copyright 2009 Brian Quinlan",
+      "licenses": [
+        {
+          "license": {
+            "id": "PSF-2.0"
+          }
+        }
+      ],
+      "name": "futures",
+      "pedigree": {
+        "notes": "Development snapshot before the 3.4.0 release. The code is the 3.4.0 code, 3 comments differ."
+      },
+      "properties": [
+        {
+          "name": "opensvc:path",
+          "value": "opensvc/foreign/concurrent"
+        },
+        {
+          "name": "opensvc:fingerprint-sha256",
+          "value": "aba3f44470022eb77db2d2ecf7f91445b6b5439b1a454606887972054e62bc9b"
+        }
+      ],
+      "purl": "pkg:pypi/futures@3.4.0",
+      "scope": "required",
+      "type": "library",
+      "version": "3.4.0"
+    },
+    {
+      "bom-ref": "pkg-h2",
+      "copyright": "Copyright (c) 2015-2016 Cory Benfield and contributors",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "h2",
+      "pedigree": {
+        "ancestors": [
+          {
+            "name": "h2",
+            "purl": "pkg:pypi/h2@3.1.1",
+            "type": "library",
+            "version": "3.1.1"
+          }
+        ],
+        "notes": "Development snapshot after the 3.1.1 release, with the collections.abc import fix for python 3.10."
+      },
+      "properties": [
+        {
+          "name": "opensvc:path",
+          "value": "opensvc/foreign/h2"
+        },
+        {
+          "name": "opensvc:fingerprint-sha256",
+          "value": "6dea3d24bf6282bad4bc1a16e19c47e144afe99e0ece1d50964b8ca62cd06839"
+        }
+      ],
+      "scope": "required",
+      "type": "library",
+      "version": "3.2.0dev0"
+    },
+    {
+      "bom-ref": "pkg-hpack",
+      "copyright": "Copyright (c) 2014 Cory Benfield",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "hpack",
+      "pedigree": {
+        "ancestors": [
+          {
+            "name": "hpack",
+            "purl": "pkg:pypi/hpack@3.0.0",
+            "type": "library",
+            "version": "3.0.0"
+          }
+        ],
+        "notes": "Development snapshot after the 3.0.0 release."
+      },
+      "properties": [
+        {
+          "name": "opensvc:path",
+          "value": "opensvc/foreign/hpack"
+        },
+        {
+          "name": "opensvc:fingerprint-sha256",
+          "value": "7a2fe8dc1aee37cfc365ea02da2ba95278124f58fb2982b46f540c9530beb787"
+        }
+      ],
+      "scope": "required",
+      "type": "library",
+      "version": "3.1.0dev0"
+    },
+    {
+      "bom-ref": "pkg-hyper",
+      "copyright": "Copyright (c) 2014 Cory Benfield, Google Inc",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "hyper",
+      "pedigree": {
+        "ancestors": [
+          {
+            "name": "hyper",
+            "purl": "pkg:pypi/hyper@0.7.0",
+            "type": "library",
+            "version": "0.7.0"
+          }
+        ],
+        "notes": "Development snapshot after the 0.7.0 release. The upstream project is archived."
+      },
+      "properties": [
+        {
+          "name": "opensvc:path",
+          "value": "opensvc/foreign/hyper"
+        },
+        {
+          "name": "opensvc:fingerprint-sha256",
+          "value": "ebb1944ddab5e2386a22e1bb79bcc88968b4a2ed7715599608c1ba767237f78a"
+        }
+      ],
+      "scope": "required",
+      "type": "library",
+      "version": "0.8.0dev0"
+    },
+    {
+      "bom-ref": "pkg-hyperframe",
+      "copyright": "Copyright (c) 2014 Cory Benfield",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "hyperframe",
+      "pedigree": {
+        "notes": "One line changed for python 2.6 compatibility."
+      },
+      "properties": [
+        {
+          "name": "opensvc:path",
+          "value": "opensvc/foreign/hyperframe"
+        },
+        {
+          "name": "opensvc:fingerprint-sha256",
+          "value": "666746344517fdf85804267343c4d69e9e230402e223e7ba9cbd35801ff43b17"
+        }
+      ],
+      "purl": "pkg:pypi/hyperframe@5.2.0",
+      "scope": "required",
+      "type": "library",
+      "version": "5.2.0"
+    },
+    {
+      "bom-ref": "pkg-jsonpath-ng",
+      "copyright": "Copyright 2013 Kenneth Knowles, 2017 Tomas Aparicio",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "name": "jsonpath-ng",
+      "pedigree": {
+        "notes": "The six imports use the vendored six, and two regular expressions are raw strings."
+      },
+      "properties": [
+        {
+          "name": "opensvc:path",
+          "value": "opensvc/foreign/jsonpath_ng"
+        },
+        {
+          "name": "opensvc:fingerprint-sha256",
+          "value": "bfee0a511d6886db0925716e3af57d43cd3f6c357472b3fd7a392aadf8a97791"
+        }
+      ],
+      "purl": "pkg:pypi/jsonpath-ng@1.4.3",
+      "scope": "required",
+      "type": "library",
+      "version": "1.4.3"
+    },
+    {
+      "bom-ref": "pkg-pyjwt",
+      "copyright": "Copyright (c) 2015 Jos\u00e9 Padilla",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "PyJWT",
+      "pedigree": {
+        "notes": "Type comments changed, and the payload type check accepts dict only."
+      },
+      "properties": [
+        {
+          "name": "opensvc:path",
+          "value": "opensvc/foreign/jwt"
+        },
+        {
+          "name": "opensvc:fingerprint-sha256",
+          "value": "317ba3ba6fd81e1d632c8c50c486c2460930b60e69fbef7ab8170d77785d91f0"
+        }
+      ],
+      "purl": "pkg:pypi/pyjwt@1.7.1",
+      "scope": "required",
+      "type": "library",
+      "version": "1.7.1"
+    },
+    {
+      "bom-ref": "pkg-looseversion",
+      "copyright": "Copyright (c) 2001-2022 Python Software Foundation",
+      "licenses": [
+        {
+          "license": {
+            "id": "PSF-2.0"
+          }
+        }
+      ],
+      "name": "looseversion",
+      "pedigree": {
+        "notes": "Two blank lines added."
+      },
+      "properties": [
+        {
+          "name": "opensvc:path",
+          "value": "opensvc/foreign/looseversion"
+        },
+        {
+          "name": "opensvc:fingerprint-sha256",
+          "value": "35802290b77d4840960d59d602a2aa00d53488619579a1beb64c34d6256c0488"
+        }
+      ],
+      "purl": "pkg:pypi/looseversion@1.3.0",
+      "scope": "required",
+      "type": "library",
+      "version": "1.3.0"
+    },
+    {
+      "bom-ref": "pkg-ply",
+      "copyright": "Copyright (C) 2001-2018 David M. Beazley (Dabeaz LLC)",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "ply",
+      "properties": [
+        {
+          "name": "opensvc:path",
+          "value": "opensvc/foreign/ply"
+        },
+        {
+          "name": "opensvc:fingerprint-sha256",
+          "value": "ffe74d56457c9420c9ab928b3856b83ee01e5555b55510608d4836f4b6f008b8"
+        }
+      ],
+      "purl": "pkg:pypi/ply@3.11",
+      "scope": "required",
+      "type": "library",
+      "version": "3.11"
+    },
+    {
+      "bom-ref": "pkg-pyaes",
+      "copyright": "Copyright (c) 2014 Richard Moore",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "pyaes",
+      "pedigree": {
+        "notes": "One line changed in blockfeeder.py. The module declares VERSION = [1, 3, 0], as the upstream 1.6.1 release does."
+      },
+      "properties": [
+        {
+          "name": "opensvc:path",
+          "value": "opensvc/foreign/pyaes"
+        },
+        {
+          "name": "opensvc:fingerprint-sha256",
+          "value": "c7635c96251d7959ecdbe0712a74977cdf5c93a52b7dd8e2d03db72c78c13c17"
+        }
+      ],
+      "purl": "pkg:pypi/pyaes@1.6.1",
+      "scope": "required",
+      "type": "library",
+      "version": "1.6.1"
+    },
+    {
+      "bom-ref": "pkg-rfc3986",
+      "copyright": "Copyright 2014 Ian Cordasco, Rackspace",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "name": "rfc3986",
+      "properties": [
+        {
+          "name": "opensvc:path",
+          "value": "opensvc/foreign/rfc3986"
+        },
+        {
+          "name": "opensvc:fingerprint-sha256",
+          "value": "715b8a46e20b5814a11d2740ab05759dbfe022b53e5f979be103670031091468"
+        }
+      ],
+      "purl": "pkg:pypi/rfc3986@1.3.2",
+      "scope": "required",
+      "type": "library",
+      "version": "1.3.2"
+    },
+    {
+      "bom-ref": "pkg-six",
+      "copyright": "Copyright (c) 2010-2020 Benjamin Peterson",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "six",
+      "pedigree": {
+        "notes": "A pylint directive added in the header."
+      },
+      "properties": [
+        {
+          "name": "opensvc:path",
+          "value": "opensvc/foreign/six.py opensvc/foreign/six.py.LICENSE"
+        },
+        {
+          "name": "opensvc:fingerprint-sha256",
+          "value": "897b11bfb4ebfa97166567cc5998356f7378b45cc9aa4bc7e4def773b0889556"
+        }
+      ],
+      "purl": "pkg:pypi/six@1.16.0",
+      "scope": "required",
+      "type": "library",
+      "version": "1.16.0"
+    },
+    {
+      "bom-ref": "pkg-wmi",
+      "copyright": "Copyright Tim Golden 2003 - 2015",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "WMI",
+      "pedigree": {
+        "notes": "The print statements of the docstrings use the python 3 syntax, and a pylint directive added in the header."
+      },
+      "properties": [
+        {
+          "name": "opensvc:path",
+          "value": "opensvc/foreign/wmi.py opensvc/foreign/wmi.py.LICENSE"
+        },
+        {
+          "name": "opensvc:fingerprint-sha256",
+          "value": "6c4b90f58af7e1ab42f6b6c584aa943d36b0c37296cfa7cfc1127fa9395e3b13"
+        }
+      ],
+      "purl": "pkg:pypi/wmi@1.4.9",
+      "scope": "required",
+      "type": "library",
+      "version": "1.4.9"
+    },
+    {
+      "bom-ref": "pkg-rsa-data-security--inc--md5-message-digest-algorithm",
+      "copyright": "Copyright (C) 1991-2, RSA Data Security, Inc.",
+      "licenses": [
+        {
+          "license": {
+            "id": "RSA-MD"
+          }
+        }
+      ],
+      "name": "RSA Data Security, Inc. MD5 Message-Digest Algorithm",
+      "pedigree": {
+        "notes": "Python port, derived from the RSA Data Security, Inc. MD5 Message-Digest Algorithm reference implementation."
+      },
+      "properties": [
+        {
+          "name": "opensvc:path",
+          "value": "opensvc/utilities/hash/md5/md5.py"
+        },
+        {
+          "name": "opensvc:fingerprint-sha256",
+          "value": "b1e966134d6e7ac76763aaf381fe6b1b6f2f007678d0c145f54f1ff13538b8ff"
+        }
+      ],
+      "scope": "required",
+      "type": "library"
+    },
+    {
+      "bom-ref": "pkg-os-python3",
+      "name": "python3",
+      "properties": [
+        {
+          "name": "opensvc:provided-by",
+          "value": "operating system"
+        },
+        {
+          "name": "opensvc:version-constraint",
+          "value": ">= 3.4, or python >= 2.6"
+        }
+      ],
+      "scope": "required",
+      "type": "library"
+    },
+    {
+      "bom-ref": "pkg-os-psmisc",
+      "name": "psmisc",
+      "properties": [
+        {
+          "name": "opensvc:provided-by",
+          "value": "operating system"
+        }
+      ],
+      "scope": "required",
+      "type": "library"
+    },
+    {
+      "bom-ref": "pkg-os-sg3-utils",
+      "name": "sg3-utils",
+      "properties": [
+        {
+          "name": "opensvc:provided-by",
+          "value": "operating system"
+        }
+      ],
+      "scope": "optional",
+      "type": "library"
+    },
+    {
+      "bom-ref": "pkg-os-python3-crypto",
+      "name": "python3-crypto",
+      "properties": [
+        {
+          "name": "opensvc:provided-by",
+          "value": "operating system"
+        }
+      ],
+      "scope": "optional",
+      "type": "library"
+    },
+    {
+      "bom-ref": "pkg-os-python3-requests",
+      "name": "python3-requests",
+      "properties": [
+        {
+          "name": "opensvc:provided-by",
+          "value": "operating system"
+        }
+      ],
+      "scope": "optional",
+      "type": "library"
+    }
+  ],
+  "dependencies": [
+    {
+      "dependsOn": [
+        "pkg-aenum",
+        "pkg-colorama",
+        "pkg-futures",
+        "pkg-h2",
+        "pkg-hpack",
+        "pkg-hyper",
+        "pkg-hyperframe",
+        "pkg-jsonpath-ng",
+        "pkg-looseversion",
+        "pkg-os-psmisc",
+        "pkg-os-python3",
+        "pkg-os-python3-crypto",
+        "pkg-os-python3-requests",
+        "pkg-os-sg3-utils",
+        "pkg-ply",
+        "pkg-pyaes",
+        "pkg-pyjwt",
+        "pkg-rfc3986",
+        "pkg-rsa-data-security--inc--md5-message-digest-algorithm",
+        "pkg-six",
+        "pkg-wmi"
+      ],
+      "ref": "opensvc"
+    }
+  ],
+  "metadata": {
+    "component": {
+      "bom-ref": "opensvc",
+      "description": "OpenSVC cluster and configuration management agent",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/opensvc/opensvc"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "GPL-2.0-only"
+          }
+        }
+      ],
+      "name": "opensvc",
+      "supplier": {
+        "name": "OpenSVC",
+        "url": [
+          "https://www.opensvc.com"
+        ]
+      },
+      "type": "application",
+      "version": "2.1"
+    },
+    "properties": [
+      {
+        "name": "opensvc:not-described",
+        "value": "The cluster manager web UI bundle the package build downloads into usr/share/opensvc/html."
+      }
+    ]
+  },
+  "serialNumber": "urn:uuid:1d70009d-a069-5523-814e-9a4f981c7cbe",
+  "specVersion": "1.6",
+  "version": 1
+}

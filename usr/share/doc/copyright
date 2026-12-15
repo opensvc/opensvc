@@ -7,48 +7,78 @@ Files: *
 Copyright: 2009-2016 OpenSVC <support@opensvc.com>
 License: GPL-2
 
-Files: usr/share/opensvc/lib/rcMd5.py
-Copyright: 1991,1992, RSA Data Security, Inc.
-License: Other
+Files: opensvc/utilities/hash/md5/md5.py
+Copyright: 1991-1992, RSA Data Security, Inc.
+License: RSA-MD
+ Derived from the RSA Data Security, Inc. MD5 Message-Digest Algorithm.
+ The license text is in the file header.
 
-Files: usr/share/opensvc/lib/wmi.py
-Copyright: 2003, Tim Golden <mail@timgolden.me.uk>
+Files: opensvc/foreign/aenum/*
+Copyright: 2015-2018, Ethan Furman
+License: BSD-3-clause
+
+Files: opensvc/foreign/colorama/*
+Copyright: 2010, Jonathan Hartley
+License: BSD-3-clause
+
+Files: opensvc/foreign/concurrent/*
+Copyright: 2009, Brian Quinlan
+License: PSF-2.0
+
+Files: opensvc/foreign/h2/*
+Copyright: 2015-2016, Cory Benfield and contributors
 License: MIT
 
-Files: usr/share/opensvc/lib/pyaes/*
-Copyright: 2014, Richard Moore
+Files: opensvc/foreign/hpack/*
+Copyright: 2014, Cory Benfield
 License: MIT
 
-Files: usr/share/opensvc/lib/json_delta/*
-Copyright: 2012-2015, Philip J. Roberts
+Files: opensvc/foreign/hyper/*
+Copyright: 2014, Cory Benfield, Google Inc
 License: MIT
 
-Files: usr/share/opensvc/lib/six.py
-Copyright: 2010-2018, Benjamin Peterson
+Files: opensvc/foreign/hyperframe/*
+Copyright: 2014, Cory Benfield
 License: MIT
 
-Files: usr/share/opensvc/lib/json_path/*
+Files: opensvc/foreign/jsonpath_ng/*
 Copyright: 2013, Kenneth Knowles
            2017, Tomas Aparicio
 License: Apache 2.0
 
-Files: usr/share/opensvc/lib/ply/*
+Files: opensvc/foreign/jwt/*
+Copyright: 2015, José Padilla
+License: MIT
+
+Files: opensvc/foreign/looseversion/*
+Copyright: 2001-2022, Python Software Foundation
+License: PSF-2.0
+
+Files: opensvc/foreign/ply/*
 Copyright: 2001-2018, David M. Beazley (Dabeaz LLC)
 License: BSD-3-clause
 
-Files: usr/share/opensvc/lib/winstats.py
-Copyright: 2013-2017, Mike Miller
-License: GPL-3+
+Files: opensvc/foreign/pyaes/*
+Copyright: 2014, Richard Moore
+License: MIT
 
-Files: usr/share/opensvc/lib/colorama/*
-Copyright: 2010, Jonathan Hartley
-License: BSD
+Files: opensvc/foreign/rfc3986/*
+Copyright: 2014, Rackspace
+           2014, Ian Cordasco
+License: Apache 2.0
 
-License: GPL-2+
+Files: opensvc/foreign/six.py
+Copyright: 2010-2020, Benjamin Peterson
+License: MIT
+
+Files: opensvc/foreign/wmi.py
+Copyright: 2003-2015, Tim Golden <mail@timgolden.me.uk>
+License: MIT
+
+License: GPL-2
  This package is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2 of the License, or
- (at your option) any later version.
+ it under the terms of the GNU General Public License version 2 as
+ published by the Free Software Foundation.
  .
  This package is distributed in the hope that it will be useful,
  but WITHOUT ANY WARRANTY; without even the implied warranty of
