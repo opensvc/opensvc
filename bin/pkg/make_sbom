@@ -1,0 +1,390 @@
+#!/usr/bin/env python
+"""
+Write the CycloneDX SBOM of the agent to usr/share/doc/sbom.cdx.json, or
+verify it describes the tree with --check.
+
+The SBOM describes the third-party code vendored in the agent tree. Each
+component records a fingerprint of its files, so --check fails when the
+vendored code changes and the SBOM is not regenerated in the same change.
+
+Usage:
+    bin/pkg/make_sbom           # write the SBOM
+    bin/pkg/make_sbom --check   # exit 1 if the SBOM does not match the tree
+
+On a vendored code change, update COMPONENTS, run bin/pkg/make_sbom and
+commit the SBOM with the change.
+"""
+from __future__ import print_function
+
+import hashlib
+import io
+import json
+import os
+import sys
+import uuid
+
+ROOT = os.path.realpath(os.path.join(os.path.dirname(__file__), "..", ".."))
+SBOM = os.path.join("usr", "share", "doc", "sbom.cdx.json")
+FOREIGN = os.path.join("opensvc", "foreign")
+
+# The agent version line the SBOM is valid for. The SBOM does not change
+# with each 2.1 release: the fingerprints guarantee its content.
+VERSION = "2.1"
+
+# Entries of FOREIGN that are agent code, not vendored components.
+FOREIGN_OWN = ["__init__.py"]
+
+# The vendored components.
+#
+# paths:     the files and directories of the component, relative to ROOT
+# version:   the version of the vendored code
+# purl:      set only when the vendored code is a published release
+# ancestor:  the closest published release, for the snapshots and the
+#            modified releases
+# notes:     the differences with the ancestor
+COMPONENTS = [
+    {
+        "name": "aenum",
+        "version": "3.1.16.1",
+        "license": "BSD-3-Clause",
+        "copyright": "Copyright (c) 2015, 2016, 2017, 2018 Ethan Furman.",
+        "paths": ["opensvc/foreign/aenum"],
+        "ancestor": ("aenum", "3.1.15"),
+        "notes": "Development snapshot taken on 2024-07-23, between the "
+                 "3.1.15 and 3.1.16 releases.",
+    },
+    {
+        "name": "colorama",
+        "version": "0.4.0",
+        "license": "BSD-3-Clause",
+        "copyright": "Copyright (c) 2010 Jonathan Hartley",
+        "paths": ["opensvc/foreign/colorama"],
+        "purl": "pkg:pypi/colorama@0.4.0",
+    },
+    {
+        "name": "futures",
+        "version": "3.4.0",
+        "license": "PSF-2.0",
+        "copyright": "Copyright 2009 Brian Quinlan",
+        "paths": ["opensvc/foreign/concurrent"],
+        "purl": "pkg:pypi/futures@3.4.0",
+        "notes": "Development snapshot before the 3.4.0 release. The code is "
+                 "the 3.4.0 code, 3 comments differ.",
+    },
+    {
+        "name": "h2",
+        "version": "3.2.0dev0",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2015-2016 Cory Benfield and contributors",
+        "paths": ["opensvc/foreign/h2"],
+        "ancestor": ("h2", "3.1.1"),
+        "notes": "Development snapshot after the 3.1.1 release, with the "
+                 "collections.abc import fix for python 3.10.",
+    },
+    {
+        "name": "hpack",
+        "version": "3.1.0dev0",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2014 Cory Benfield",
+        "paths": ["opensvc/foreign/hpack"],
+        "ancestor": ("hpack", "3.0.0"),
+        "notes": "Development snapshot after the 3.0.0 release.",
+    },
+    {
+        "name": "hyper",
+        "version": "0.8.0dev0",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2014 Cory Benfield, Google Inc",
+        "paths": ["opensvc/foreign/hyper"],
+        "ancestor": ("hyper", "0.7.0"),
+        "notes": "Development snapshot after the 0.7.0 release. The upstream "
+                 "project is archived.",
+    },
+    {
+        "name": "hyperframe",
+        "version": "5.2.0",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2014 Cory Benfield",
+        "paths": ["opensvc/foreign/hyperframe"],
+        "purl": "pkg:pypi/hyperframe@5.2.0",
+        "notes": "One line changed for python 2.6 compatibility.",
+    },
+    {
+        "name": "jsonpath-ng",
+        "version": "1.4.3",
+        "license": "Apache-2.0",
+        "copyright": "Copyright 2013 Kenneth Knowles, 2017 Tomas Aparicio",
+        "paths": ["opensvc/foreign/jsonpath_ng"],
+        "purl": "pkg:pypi/jsonpath-ng@1.4.3",
+        "notes": "The six imports use the vendored six, and two regular "
+                 "expressions are raw strings.",
+    },
+    {
+        "name": "PyJWT",
+        "version": "1.7.1",
+        "license": "MIT",
+        "copyright": u"Copyright (c) 2015 Jos\u00e9 Padilla",
+        "paths": ["opensvc/foreign/jwt"],
+        "purl": "pkg:pypi/pyjwt@1.7.1",
+        "notes": "Type comments changed, and the payload type check accepts "
+                 "dict only.",
+    },
+    {
+        "name": "looseversion",
+        "version": "1.3.0",
+        "license": "PSF-2.0",
+        "copyright": "Copyright (c) 2001-2022 Python Software Foundation",
+        "paths": ["opensvc/foreign/looseversion"],
+        "purl": "pkg:pypi/looseversion@1.3.0",
+        "notes": "Two blank lines added.",
+    },
+    {
+        "name": "ply",
+        "version": "3.11",
+        "license": "BSD-3-Clause",
+        "copyright": "Copyright (C) 2001-2018 David M. Beazley (Dabeaz LLC)",
+        "paths": ["opensvc/foreign/ply"],
+        "purl": "pkg:pypi/ply@3.11",
+    },
+    {
+        "name": "pyaes",
+        "version": "1.6.1",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2014 Richard Moore",
+        "paths": ["opensvc/foreign/pyaes"],
+        "purl": "pkg:pypi/pyaes@1.6.1",
+        "notes": "One line changed in blockfeeder.py. The module declares "
+                 "VERSION = [1, 3, 0], as the upstream 1.6.1 release does.",
+    },
+    {
+        "name": "rfc3986",
+        "version": "1.3.2",
+        "license": "Apache-2.0",
+        "copyright": "Copyright 2014 Ian Cordasco, Rackspace",
+        "paths": ["opensvc/foreign/rfc3986"],
+        "purl": "pkg:pypi/rfc3986@1.3.2",
+    },
+    {
+        "name": "six",
+        "version": "1.16.0",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2010-2020 Benjamin Peterson",
+        "paths": ["opensvc/foreign/six.py", "opensvc/foreign/six.py.LICENSE"],
+        "purl": "pkg:pypi/six@1.16.0",
+        "notes": "A pylint directive added in the header.",
+    },
+    {
+        "name": "WMI",
+        "version": "1.4.9",
+        "license": "MIT",
+        "copyright": "Copyright Tim Golden 2003 - 2015",
+        "paths": ["opensvc/foreign/wmi.py", "opensvc/foreign/wmi.py.LICENSE"],
+        "purl": "pkg:pypi/wmi@1.4.9",
+        "notes": "The print statements of the docstrings use the python 3 "
+                 "syntax, and a pylint directive added in the header.",
+    },
+    {
+        "name": "RSA Data Security, Inc. MD5 Message-Digest Algorithm",
+        "license": "RSA-MD",
+        "copyright": "Copyright (C) 1991-2, RSA Data Security, Inc.",
+        "paths": ["opensvc/utilities/hash/md5/md5.py"],
+        "notes": "Python port, derived from the RSA Data Security, Inc. MD5 "
+                 "Message-Digest Algorithm reference implementation.",
+    },
+]
+
+# The packages the agent needs from the operating system. The agent packages
+# do not contain them.
+SYSTEM_DEPENDENCIES = [
+    ("python3", ">= 3.4, or python >= 2.6", "required"),
+    ("psmisc", None, "required"),
+    ("sg3-utils", None, "optional"),
+    ("python3-crypto", None, "optional"),
+    ("python3-requests", None, "optional"),
+]
+
+
+def files_of(path):
+    """
+    Return the sorted files of a component path, relative to ROOT.
+    """
+    full = os.path.join(ROOT, path)
+    if os.path.isfile(full):
+        return [path]
+    found = []
+    for dirpath, dirnames, filenames in os.walk(full):
+        dirnames[:] = [d for d in dirnames if d != "__pycache__"]
+        for filename in filenames:
+            if filename.endswith((".pyc", ".pyo")):
+                continue
+            rel = os.path.relpath(os.path.join(dirpath, filename), ROOT)
+            found.append(rel.replace(os.sep, "/"))
+    return sorted(found)
+
+
+def fingerprint(paths):
+    """
+    Return the sha256 of the sorted "<file sha256>  <path>" lines of the
+    component files.
+    """
+    lines = []
+    for path in paths:
+        for rel in files_of(path):
+            with open(os.path.join(ROOT, rel), "rb") as f:
+                digest = hashlib.sha256(f.read()).hexdigest()
+            lines.append("%s  %s\n" % (digest, rel))
+    return hashlib.sha256("".join(sorted(lines)).encode("utf-8")).hexdigest()
+
+
+def bom_ref(name):
+    return "pkg-" + "".join(c if c.isalnum() else "-" for c in name.lower())
+
+
+def component(c):
+    data = {
+        "type": "library",
+        "bom-ref": bom_ref(c["name"]),
+        "name": c["name"],
+        "scope": "required",
+        "licenses": [{"license": {"id": c["license"]}}],
+        "copyright": c["copyright"],
+        "properties": [
+            {"name": "opensvc:path", "value": " ".join(c["paths"])},
+            {"name": "opensvc:fingerprint-sha256", "value": fingerprint(c["paths"])},
+        ],
+    }
+    if "version" in c:
+        data["version"] = c["version"]
+    if "purl" in c:
+        data["purl"] = c["purl"]
+    pedigree = {}
+    if "ancestor" in c:
+        name, version = c["ancestor"]
+        pedigree["ancestors"] = [{
+            "type": "library",
+            "name": name,
+            "version": version,
+            "purl": "pkg:pypi/%s@%s" % (name.lower(), version),
+        }]
+    if "notes" in c:
+        pedigree["notes"] = c["notes"]
+    if pedigree:
+        data["pedigree"] = pedigree
+    return data
+
+
+def system_dependency(name, version, scope):
+    data = {
+        "type": "library",
+        "bom-ref": bom_ref("os-" + name),
+        "name": name,
+        "scope": scope,
+        "properties": [
+            {"name": "opensvc:provided-by", "value": "operating system"},
+        ],
+    }
+    if version:
+        data["properties"].append({"name": "opensvc:version-constraint", "value": version})
+    return data
+
+
+def build():
+    components = [component(c) for c in COMPONENTS]
+    components += [system_dependency(*d) for d in SYSTEM_DEPENDENCIES]
+    bom = {
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.6",
+        "version": 1,
+        "metadata": {
+            "component": {
+                "type": "application",
+                "bom-ref": "opensvc",
+                "name": "opensvc",
+                "version": VERSION,
+                "description": "OpenSVC cluster and configuration management agent",
+                "supplier": {"name": "OpenSVC", "url": ["https://www.opensvc.com"]},
+                "licenses": [{"license": {"id": "GPL-2.0-only"}}],
+                "externalReferences": [
+                    {"type": "vcs", "url": "https://github.com/opensvc/opensvc"},
+                ],
+            },
+            "properties": [
+                {
+                    "name": "opensvc:not-described",
+                    "value": "The cluster manager web UI bundle the package "
+                             "build downloads into usr/share/opensvc/html.",
+                },
+            ],
+        },
+        "components": components,
+        "dependencies": [
+            {"ref": "opensvc", "dependsOn": sorted(c["bom-ref"] for c in components)},
+        ],
+    }
+    # A serial number derived from the content: the same tree gives the
+    # same SBOM, a changed tree a new serial number.
+    content = json.dumps(bom, sort_keys=True).encode("utf-8")
+    bom["serialNumber"] = "urn:uuid:%s" % uuid.uuid5(uuid.NAMESPACE_URL, hashlib.sha256(content).hexdigest())
+    return bom
+
+
+def dumps(bom):
+    return json.dumps(bom, sort_keys=True, indent=2, separators=(",", ": ")) + "\n"
+
+
+def uncovered():
+    """
+    Return the FOREIGN entries no component describes.
+    """
+    covered = set()
+    for c in COMPONENTS:
+        for path in c["paths"]:
+            covered.add(path)
+    missing = []
+    for entry in sorted(os.listdir(os.path.join(ROOT, FOREIGN))):
+        if entry in FOREIGN_OWN or entry == "__pycache__" or entry.endswith(".pyc"):
+            continue
+        rel = FOREIGN.replace(os.sep, "/") + "/" + entry
+        if rel not in covered:
+            missing.append(rel)
+    return missing
+
+
+def check():
+    errors = []
+    for path in uncovered():
+        errors.append("%s: not described by a component" % path)
+    for c in COMPONENTS:
+        for path in c["paths"]:
+            if not os.path.exists(os.path.join(ROOT, path)):
+                errors.append("%s: described by %s, but does not exist" % (path, c["name"]))
+    try:
+        with io.open(os.path.join(ROOT, SBOM), encoding="utf-8") as f:
+            current = json.load(f)
+    except (IOError, OSError, ValueError) as exc:
+        errors.append("%s: %s" % (SBOM, exc))
+        current = None
+    if current is not None and current != json.loads(dumps(build())):
+        errors.append("%s: does not match the tree, run bin/pkg/make_sbom" % SBOM)
+    return errors
+
+
+def main(argv):
+    if "--check" in argv:
+        errors = check()
+        for error in errors:
+            print(error, file=sys.stderr)
+        return 1 if errors else 0
+    missing = uncovered()
+    if missing:
+        for path in missing:
+            print("%s: not described by a component, update COMPONENTS" % path, file=sys.stderr)
+        return 1
+    with open(os.path.join(ROOT, SBOM), "wb") as f:
+        f.write(dumps(build()).encode("ascii"))
+    print("wrote %s" % SBOM)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
