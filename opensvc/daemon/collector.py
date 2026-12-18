@@ -484,6 +484,8 @@ class Collector(shared.OsvcThread):
         return _data
 
     def run_collector(self):
+        if self.get_node_monitor().status == "init":
+            return
         data = self.get_data()
         if data is None:
             return
