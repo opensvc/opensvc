@@ -288,17 +288,23 @@ class DiskDrbd(Resource):
             devps |= set([d.text])
         return devps
 
-    def state_changing_action(self, cmd, timeout=10):
+    def state_changing_action(self, cmd, timeout=10, retry_codes=(11,)):
         """
-        State changing action can be denied by a peer node during
-        commits. This method implement a retry loop waiting for
-        the action to be not-denied.
+        Run the drbdadm command cmd, and run it again while it fails with
+        one of the exit codes retry_codes, for timeout seconds at most.
+
+        The exit code 11 is a state change the kernel refused for now, as
+        one a peer node denied during a commit. A caller can add other
+        codes, as drbdadm_down() does.
+
+        When the command still fails after timeout seconds, the error says
+        what the last attempt wrote on stderr.
         """
         self.log.info(" ".join(cmd))
+        err = ""
         for i in range(timeout):
             out, err, ret = justcall(cmd)
-            if ret == 11:
-                # cluster-wide drbd state change in-progress
+            if ret in retry_codes:
                 time.sleep(1)
                 continue
             elif ret != 0:
@@ -306,25 +312,31 @@ class DiskDrbd(Resource):
                 raise ex.Error()
             call_log(buff=out, log=self.log, level="info")
             return out, err, ret
-        raise ex.Error("timeout waiting for action non-denied by peer")
-
-    def drbdadm_adjust(self):
-        cmd = self.drbdadm_cmd("adjust")
-        self.vcall(cmd)
-
-    def drbdadm_down_force(self):
-        self.drbdadm_adjust()
-        cmd = self.drbdadm_cmd("disconnect")
-        self.state_changing_action(cmd)
-        cmd = self.drbdadm_cmd("detach --force")
-        self.state_changing_action(cmd)
-        cmd = self.drbdadm_cmd("down")
-        self.state_changing_action(cmd)
-        self.svc.node.unset_lazy("devtree")
+        msg = "timeout waiting for action non-denied by peer"
+        if err and err.strip():
+            msg += ": " + err.strip()
+        raise ex.Error(msg)
 
     def drbdadm_down(self):
+        """
+        Take the resource down. The kernel demotes the resource, disconnects
+        and deletes its connections, detaches its disks, then deletes it.
+
+        The detach is not forced: the kernel waits for the I/O in flight. A
+        forced detach aborts that I/O at once, and a backing device
+        completing it later, as a ZFS zvol does from its task queue, makes
+        the kernel panic on purpose ("potential random memory corruption
+        caused by delayed completion of aborted local request").
+
+        The kernel refuses the down while a process holds the device open:
+        the detach fails with the exit code 17, or the demote of a device
+        open for write with the exit code 11. Both are retried, which covers
+        a probe of udev on a device just brought up. When the refusal lasts,
+        the error says what the kernel said, the processes holding the
+        device included.
+        """
         cmd = self.drbdadm_cmd("down")
-        self.state_changing_action(cmd)
+        self.state_changing_action(cmd, retry_codes=(11, 17))
         self.svc.node.unset_lazy("devtree")
 
     def drbdadm_up(self):
@@ -587,7 +599,14 @@ class DiskDrbd(Resource):
             self.log.info("skip: resource not configured")
             return
         if self.res_defined():
-            self.drbdadm_down_force()
+            # Never bring a resource down up just to take it down: a
+            # resource brought up is probed by udev, and its down came while
+            # the probe still read the device. A resource down only needs
+            # its metadata wiped.
+            if self.res_up():
+                self.drbdadm_down()
+            else:
+                self.log.info("resource %s is down" % self.res)
             self.wipe_md()
         else:
             self.log.info("skip: resource not defined (for this host)")
@@ -598,6 +617,20 @@ class DiskDrbd(Resource):
         cmd = ["drbdadm", "--", "status", self.res]
         out, err, ret = justcall(cmd)
         if "not defined" in err:
+            return False
+        return True
+
+    def res_up(self):
+        """
+        Return True if the resource is up, loaded in the kernel.
+
+        res_defined() takes a resource configured but down for defined:
+        drbdadm status answers "No such resource" for it, with the exit code
+        10. The start relies on that, to bring such a resource up.
+        """
+        cmd = ["drbdadm", "--", "status", self.res]
+        out, err, ret = justcall(cmd)
+        if ret == 10 or "No such resource" in err or "not defined" in err:
             return False
         return True
 
