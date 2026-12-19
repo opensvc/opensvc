@@ -506,3 +506,69 @@ class TestDrbdMaxPeers:
     def test_ensure_max_peers_is_correct(get_disk, nodes, max_peers, expected_max_peers):
         disk = get_disk(nodes=nodes, max_peers=max_peers)
         assert disk.max_peers() == expected_max_peers
+
+
+@pytest.mark.ci
+@pytest.mark.usefixtures('osvc_path_tests')  # for cache
+class TestDrbdadmDownRefusedDetach:
+    @staticmethod
+    def test_it_repeat_drbdadm_down_while_the_detach_is_refused(sleep, just_call, disk):
+        # exit code 17: "Need access to UpToDate data", a process holds the
+        # device open, as udev probing a device just brought up
+        just_call.side_effect = [
+            ('', 'foo: State change failed: (-2) Need access to UpToDate data', 17),
+            ('', '', 11),
+            ('', '', 0),
+        ]
+        disk.drbdadm = "drbdadm"
+        disk.drbdadm_down()
+        assert sleep.call_count == 2
+        assert just_call.call_args_list == [call(['drbdadm', 'down', 'foo'])] * 3
+
+    @staticmethod
+    def test_it_raise_naming_the_openers_when_the_detach_stays_refused(sleep, just_call, disk):
+        err = 'foo: State change failed: (-2) Need access to UpToDate data\n' \
+              '/dev/drbd99 open_cnt:1, writable:0; list of openers follows\n' \
+              'drbd99: dd(1234) open for 5000ms'
+        just_call.side_effect = [('', err, 17)] * 20
+        disk.drbdadm = "drbdadm"
+        with pytest.raises(ex.Error, match=r"dd\(1234\)"):
+            disk.drbdadm_down()
+
+
+@pytest.mark.ci
+@pytest.mark.usefixtures('osvc_path_tests')  # for cache
+class TestDrbdUnprovisioner:
+    @staticmethod
+    def test_it_does_not_bring_up_a_resource_down(mocker, sleep, just_call, disk):
+        # a resource configured but down: drbdadm status says
+        # "No such resource", exit code 10
+        mocker.patch('drivers.resource.disk.drbd.os.path.exists', return_value=True)
+        wipe_md = mocker.patch.object(DiskDrbd, 'wipe_md')
+        del_config = mocker.patch.object(DiskDrbd, 'del_config')
+        vcall = mocker.patch.object(DiskDrbd, 'vcall')
+        just_call.return_value = ('', 'foo: No such resource', 10)
+        disk.drbdadm = "drbdadm"
+        disk.unprovisioner()
+        assert just_call.call_args_list == [call(['drbdadm', '--', 'status', 'foo'])] * 2
+        assert vcall.call_count == 0, "no adjust, no up"
+        assert wipe_md.call_count == 1
+        assert del_config.call_count == 1
+
+    @staticmethod
+    def test_it_takes_a_resource_up_down_with_a_plain_down(mocker, sleep, just_call, disk):
+        mocker.patch('drivers.resource.disk.drbd.os.path.exists', return_value=True)
+        wipe_md = mocker.patch.object(DiskDrbd, 'wipe_md')
+        mocker.patch.object(DiskDrbd, 'del_config')
+        vcall = mocker.patch.object(DiskDrbd, 'vcall')
+        just_call.side_effect = [
+            ('foo role:Secondary', '', 0),  # res_defined
+            ('foo role:Secondary', '', 0),  # res_up
+            ('', '', 0),  # down
+        ]
+        disk.drbdadm = "drbdadm"
+        disk.unprovisioner()
+        assert just_call.call_args_list[2] == call(['drbdadm', 'down', 'foo'])
+        assert len(just_call.call_args_list) == 3, "no disconnect, no forced detach"
+        assert vcall.call_count == 0, "no adjust"
+        assert wipe_md.call_count == 1
