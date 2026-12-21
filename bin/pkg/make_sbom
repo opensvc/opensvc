@@ -126,8 +126,8 @@ COMPONENTS = [
         "copyright": u"Copyright (c) 2015 Jos\u00e9 Padilla",
         "paths": ["opensvc/foreign/jwt"],
         "purl": "pkg:pypi/pyjwt@1.7.1",
-        "notes": "Type comments changed, and the payload type check accepts "
-                 "dict only.",
+        "notes": "Type comments changed, the payload type check accepts "
+                 "dict only, and the optional contrib algorithms are removed.",
     },
     {
         "name": "looseversion",
