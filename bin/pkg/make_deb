@@ -62,7 +62,7 @@ Section: admin
 Priority: optional
 Architecture: all
 Depends: python3 (>= 3.4) | python (>=2.6), psmisc
-Recommends: sg3-utils, python3-crypto | python-crypto, python3-requests | python-requests
+Recommends: sg3-utils, python3-pycryptodome | python3-crypto | python-crypto, python3-requests | python-requests
 Installed-Size: 5000
 Maintainer: OpenSVC <support@opensvc.com>
 Provides: opensvc

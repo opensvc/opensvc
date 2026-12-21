@@ -1,4 +1,4 @@
-import foreign.wmi as wmi
+import foreign.wmi as wmi  # pylint: disable=import-error,no-name-in-module
 from utilities.proc import justcall, which
 from .diskinfo import BaseDiskInfo
 

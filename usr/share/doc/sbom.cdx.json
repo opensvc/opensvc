@@ -427,35 +427,6 @@
       "version": "1.16.0"
     },
     {
-      "bom-ref": "pkg-wmi",
-      "copyright": "Copyright Tim Golden 2003 - 2015",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "name": "WMI",
-      "pedigree": {
-        "notes": "The print statements of the docstrings use the python 3 syntax, and a pylint directive added in the header."
-      },
-      "properties": [
-        {
-          "name": "opensvc:path",
-          "value": "opensvc/foreign/wmi.py opensvc/foreign/wmi.py.LICENSE"
-        },
-        {
-          "name": "opensvc:fingerprint-sha256",
-          "value": "6c4b90f58af7e1ab42f6b6c584aa943d36b0c37296cfa7cfc1127fa9395e3b13"
-        }
-      ],
-      "purl": "pkg:pypi/wmi@1.4.9",
-      "scope": "required",
-      "type": "library",
-      "version": "1.4.9"
-    },
-    {
       "bom-ref": "pkg-rsa-data-security--inc--md5-message-digest-algorithm",
       "copyright": "Copyright (C) 1991-2, RSA Data Security, Inc.",
       "licenses": [
@@ -569,8 +540,7 @@
         "pkg-pyjwt",
         "pkg-rfc3986",
         "pkg-rsa-data-security--inc--md5-message-digest-algorithm",
-        "pkg-six",
-        "pkg-wmi"
+        "pkg-six"
       ],
       "ref": "opensvc"
     }
@@ -609,7 +579,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:1d70009d-a069-5523-814e-9a4f981c7cbe",
+  "serialNumber": "urn:uuid:a28847e9-d977-5596-8228-ef7e63f62087",
   "specVersion": "1.6",
   "version": 1
 }

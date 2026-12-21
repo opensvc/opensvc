@@ -3,7 +3,7 @@ import tempfile
 from subprocess import *
 
 import drivers.check
-import foreign.wmi as wmi
+import foreign.wmi as wmi  # pylint: disable=import-error,no-name-in-module
 
 class Check(drivers.check.Check):
     chk_type = "mpath"

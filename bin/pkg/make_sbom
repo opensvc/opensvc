@@ -174,16 +174,6 @@ COMPONENTS = [
         "notes": "A pylint directive added in the header.",
     },
     {
-        "name": "WMI",
-        "version": "1.4.9",
-        "license": "MIT",
-        "copyright": "Copyright Tim Golden 2003 - 2015",
-        "paths": ["opensvc/foreign/wmi.py", "opensvc/foreign/wmi.py.LICENSE"],
-        "purl": "pkg:pypi/wmi@1.4.9",
-        "notes": "The print statements of the docstrings use the python 3 "
-                 "syntax, and a pylint directive added in the header.",
-    },
-    {
         "name": "RSA Data Security, Inc. MD5 Message-Digest Algorithm",
         "license": "RSA-MD",
         "copyright": "Copyright (C) 1991-2, RSA Data Security, Inc.",

@@ -83,14 +83,16 @@ class SockReset(Exception):
 
 
 try:
+    # Prefer the Cryptodome namespace of the maintained pycryptodomex. The
+    # Crypto namespace may be the unmaintained pycrypto.
     try:
-        from Crypto.Cipher import AES
-        from Crypto import __version__ as version
-        CRYPTO_MODULE = "pycrypto %s" % version
-    except ImportError:
         from Cryptodome.Cipher import AES
         from Cryptodome import __version__ as version
         CRYPTO_MODULE = "pycryptodome %s" % version
+    except ImportError:
+        from Crypto.Cipher import AES
+        from Crypto import __version__ as version
+        CRYPTO_MODULE = "pycrypto %s" % version
 
     def _encrypt(message, key, _iv):
         """
@@ -201,7 +203,12 @@ class Crypt(object):
     def _decrypt(ciphertext, key, _iv):
         """
         A wrapper over the low level decrypter.
+
+        The iv comes from the received message: refuse any size but the AES
+        block size before handing it to the crypto library.
         """
+        if len(_iv) != 16:
+            raise ValueError("invalid iv size %d" % len(_iv))
         return _decrypt(ciphertext, key, _iv)
 
     @staticmethod
