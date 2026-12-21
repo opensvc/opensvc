@@ -2507,7 +2507,8 @@ class BaseSvc(Crypt, ExtConfigMixin):
 
     def support(self):
         """
-        Send a tarball to the OpenSVC support upload site.
+        Create a tarball to send to the OpenSVC support, and print how to
+        upload it.
         """
         if self.node.sysreport_mod is None:
             return
@@ -2530,34 +2531,13 @@ class BaseSvc(Crypt, ExtConfigMixin):
         srep.collect()
         tmpf = srep.archive(srep.full)
 
-        try:
-            import requests
-        except:
-            print("uploading the support tarball requires the requests module", file=sys.stderr)
-            return 1
-        print("uploading the support tarball")
-        content_size = os.stat(tmpf).st_size
-        import base64
-        with open(tmpf, 'rb') as filep:
-            files = {"upload": filep}
-            headers = {
-                'Content-Type': 'application/octet-stream',
-                'Content-Filename': "%s_%s_at_%s.tar.gz" %
-                                    (self.namespace if self.namespace else "", self.name, Env.nodename),
-                'Content-length': '%d' % content_size,
-                'Content-Range': 'bytes 0-%d/%d' % (content_size-1, content_size),
-                'Maxlife-Unit': "DAYS",
-                'Maxlife-Value': "7",
-            }
-            resp = requests.post("https://sfx.opensvc.com/apis/rest/items",
-                                 headers=headers,
-                                 data=base64.b64encode(filep.read(content_size)),
-                                 auth=("user", "support"))
-        loc = resp.headers.get("Content-Location")
-        if not loc:
-            print(json.dumps(resp.content, indent=4), file=sys.stderr)
-            return 1
-        print("uploaded as https://sfx.opensvc.com%s" % loc)
+        # The support upload site changed to a file drop, where the support
+        # forum /upload robot generates the upload urls.
+        print("")
+        print("the support tarball is %s" % tmpf)
+        print("to send it to the OpenSVC support:")
+        print("  1. type /upload in the OpenSVC support forum: its robot replies with an upload url")
+        print("  2. upload %s to this url" % tmpf)
 
     def skip_config_section(self, rid):
         if rid == "DEFAULT":
