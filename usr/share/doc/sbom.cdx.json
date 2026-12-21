@@ -270,7 +270,7 @@
       ],
       "name": "PyJWT",
       "pedigree": {
-        "notes": "Type comments changed, and the payload type check accepts dict only."
+        "notes": "Type comments changed, the payload type check accepts dict only, and the optional contrib algorithms are removed."
       },
       "properties": [
         {
@@ -279,7 +279,7 @@
         },
         {
           "name": "opensvc:fingerprint-sha256",
-          "value": "317ba3ba6fd81e1d632c8c50c486c2460930b60e69fbef7ab8170d77785d91f0"
+          "value": "520bcf09fb15eeabc81c3642c2d5c400e9bb61f0df98c3d6c708717448c7cd62"
         }
       ],
       "purl": "pkg:pypi/pyjwt@1.7.1",
@@ -579,7 +579,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:a28847e9-d977-5596-8228-ef7e63f62087",
+  "serialNumber": "urn:uuid:d600500b-fe30-5966-9e8e-bddf31c7113c",
   "specVersion": "1.6",
   "version": 1
 }
