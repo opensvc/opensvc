@@ -307,7 +307,7 @@ ACTIONS["Service and volume object actions"] = {
         "options": [],
     },
     "support": {
-        "msg": "Create a tarball archive of config, var and log files, and upload it to the OpenSVC support site.",
+        "msg": "Create a tarball archive of config, var and log files, to send to the OpenSVC support.",
     },
     "sync_nodes": {
         "msg": "Run the synchronization method of each local service instance sync resource, targetting the peer nodes.",
