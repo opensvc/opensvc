@@ -71,10 +71,6 @@ Files: opensvc/foreign/six.py
 Copyright: 2010-2020, Benjamin Peterson
 License: MIT
 
-Files: opensvc/foreign/wmi.py
-Copyright: 2003-2015, Tim Golden <mail@timgolden.me.uk>
-License: MIT
-
 License: GPL-2
  This package is free software; you can redistribute it and/or modify
  it under the terms of the GNU General Public License version 2 as
